@@ -618,11 +618,11 @@
     <div class="screen">
       <section class="video" aria-label="video area">
         <div class="video-frame" aria-label="16:9 video frame">
-          <img class="video-still is-visible" id="videoStill" src="assets/video-content/start.png" alt="">
+          <img class="video-still is-visible" id="videoStill" src="assets/video-content/start.webp" alt="">
           <video class="video-player" id="videoPlayer" playsinline preload="auto"></video>
         </div>
       </section>
-      <img class="bridge-decoration" src="assets/transition-decoration-user.png" alt="" aria-hidden="true">
+      <img class="bridge-decoration" src="assets/transition-decoration-user.webp" alt="" aria-hidden="true">
 
       <section class="game" aria-label="match puzzle area">
         <div class="board-wrap">
@@ -641,10 +641,10 @@
     const width = 7;
     const height = 7;
     const icons = [
-      { name: "drop-proof screen protector", color: "blue", src: "assets/tile-drop-direct.png", video: "assets/video-content/dong.mp4" },
-      { name: "scratch-resistant screen protector", color: "purple", src: "assets/tile-scratch-direct.png", video: "assets/video-content/key.mp4" },
-      { name: "anti-reflective screen protector", color: "yellow", src: "assets/tile-antireflect-direct.png", video: "assets/video-content/light.mp4" },
-      { name: "bubble-free screen protector", color: "red", src: "assets/tile-bubblefree-direct.png", video: "assets/video-content/bubble.mp4" }
+      { name: "drop-proof screen protector", color: "blue", src: "assets/tile-drop-direct.webp", video: "assets/video-content/dong.mp4" },
+      { name: "scratch-resistant screen protector", color: "purple", src: "assets/tile-scratch-direct.webp", video: "assets/video-content/key.mp4" },
+      { name: "anti-reflective screen protector", color: "yellow", src: "assets/tile-antireflect-direct.webp", video: "assets/video-content/light.mp4" },
+      { name: "bubble-free screen protector", color: "red", src: "assets/tile-bubblefree-direct.webp", video: "assets/video-content/bubble.mp4" }
     ];
     let cells = [];
     let selectedIndex = null;
@@ -945,7 +945,7 @@
 
     function badgePath(text) {
       const slug = text.toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "");
-      return `assets/encouragement-badges/${slug}.png`;
+      return `assets/encouragement-badges/${slug}.webp`;
     }
 
     function showEncouragement(cue) {
