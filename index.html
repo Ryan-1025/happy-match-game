@@ -4,6 +4,7 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>9:16 Video Match Puzzle</title>
+  <link rel="preload" as="image" href="homepage-9x16.png">
   <style>
     :root {
       color-scheme: light;
@@ -26,16 +27,22 @@
 
     body {
       min-height: 100vh;
+      min-height: 100svh;
       margin: 0;
       display: grid;
       place-items: center;
       background:
-        radial-gradient(circle at 18% 14%, rgba(43, 184, 216, 0.18), transparent 26%),
-        radial-gradient(circle at 86% 28%, rgba(244, 155, 67, 0.16), transparent 24%),
-        linear-gradient(135deg, #eef7ff 0%, #fff7e0 48%, #f4f0ff 100%);
+        linear-gradient(180deg, rgba(255, 255, 255, 0.12), transparent 32%),
+        url("assets/ui-candy-stage-bg.png") center / cover no-repeat,
+        linear-gradient(135deg, #e7f9ff 0%, #fff0b8 48%, #ffd2ea 100%);
       color: var(--ink);
       font-family: Inter, "PingFang SC", "Microsoft YaHei", system-ui, sans-serif;
       padding: 0;
+      overflow: hidden;
+    }
+
+    body.loading-active {
+      overflow: hidden;
     }
 
     button {
@@ -45,8 +52,9 @@
 
     .phone {
       position: relative;
-      width: min(100vw, calc(100vh * 9 / 16));
-      aspect-ratio: 9 / 16;
+      width: 100vw;
+      height: 100vh;
+      height: 100svh;
       overflow: hidden;
       border: 0;
       border-radius: 0;
@@ -55,6 +63,128 @@
         url("assets/ui-candy-stage-bg.png") center / cover no-repeat,
         #fdf5db;
       box-shadow: none;
+      display: grid;
+      place-items: center;
+      opacity: 1;
+      transform: scale(1);
+      transition: opacity 520ms ease, transform 520ms ease;
+    }
+
+    body.loading-active .phone {
+      opacity: 0;
+      pointer-events: none;
+      transform: scale(0.985);
+    }
+
+    .loading-screen {
+      position: fixed;
+      inset: 0;
+      z-index: 1000;
+      display: grid;
+      place-items: center;
+      background:
+        linear-gradient(135deg, #dff8ff 0%, #fff1c4 50%, #ffd2ec 100%);
+      opacity: 1;
+      transition: opacity 520ms ease;
+    }
+
+    .loading-screen::before {
+      content: "";
+      position: absolute;
+      inset: -22px;
+      z-index: 0;
+      background:
+        linear-gradient(180deg, rgba(255, 255, 255, 0.16), rgba(255, 255, 255, 0.1)),
+        url("homepage-9x16.png") center / cover no-repeat;
+      filter: blur(18px) saturate(1.16);
+      transform: scale(1.05);
+    }
+
+    .loading-screen::after {
+      content: "";
+      position: absolute;
+      inset: 0;
+      z-index: 0;
+      background:
+        radial-gradient(circle at 20% 10%, rgba(255, 255, 255, 0.22), transparent 28%),
+        radial-gradient(circle at 84% 28%, rgba(255, 230, 125, 0.2), transparent 26%);
+    }
+
+    .loading-screen.is-done {
+      opacity: 0;
+      pointer-events: none;
+    }
+
+    .loading-cover {
+      position: relative;
+      z-index: 1;
+      width: min(100vw, calc(100vh * 9 / 16));
+      width: min(100vw, calc(100svh * 9 / 16));
+      aspect-ratio: 9 / 16;
+      overflow: hidden;
+      background: #e9fbff;
+      box-shadow: 0 22px 60px rgba(38, 50, 77, 0.24);
+    }
+
+    .loading-cover img {
+      width: 100%;
+      height: 100%;
+      display: block;
+      object-fit: cover;
+    }
+
+    .loading-progress {
+      position: absolute;
+      left: 7.2%;
+      right: 7.2%;
+      bottom: 5.8%;
+      padding: 12px 14px 14px;
+      border: 3px solid rgba(255, 255, 255, 0.94);
+      border-radius: 999px;
+      background: rgba(255, 255, 255, 0.76);
+      box-shadow:
+        0 10px 24px rgba(38, 50, 77, 0.2),
+        inset 0 2px 0 rgba(255, 255, 255, 0.72);
+      backdrop-filter: blur(8px);
+    }
+
+    .loading-progress-label {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin: 0 4px 8px;
+      color: #26324d;
+      font-size: clamp(12px, 2.8vw, 16px);
+      font-weight: 900;
+      letter-spacing: 0;
+      text-transform: uppercase;
+    }
+
+    .loading-progress-track {
+      position: relative;
+      height: 16px;
+      overflow: hidden;
+      border-radius: 999px;
+      background: rgba(102, 64, 164, 0.18);
+    }
+
+    .loading-progress-fill {
+      position: absolute;
+      inset: 0 auto 0 0;
+      width: 0%;
+      border-radius: inherit;
+      background:
+        linear-gradient(90deg, #28d6ff 0%, #75e66f 32%, #ffd84f 66%, #ff64b6 100%);
+      box-shadow: inset 0 2px 0 rgba(255, 255, 255, 0.55);
+      transition: width 220ms ease;
+    }
+
+    .loading-progress-fill::after {
+      content: "";
+      position: absolute;
+      inset: 0;
+      background: linear-gradient(110deg, transparent 0%, rgba(255, 255, 255, 0.55) 45%, transparent 70%);
+      animation: loadingShine 1200ms linear infinite;
     }
 
     .phone::before {
@@ -63,7 +193,11 @@
 
     .screen {
       position: relative;
-      height: 100%;
+      width: min(100vw, calc(100vh * 9 / 16));
+      width: min(100vw, calc(100svh * 9 / 16));
+      height: min(100vh, calc(100vw * 16 / 9));
+      height: min(100svh, calc(100vw * 16 / 9));
+      aspect-ratio: 9 / 16;
       display: grid;
       grid-template-rows: 42% minmax(0, 58%);
       background: transparent;
@@ -565,6 +699,16 @@
       }
     }
 
+    @keyframes loadingShine {
+      from {
+        transform: translateX(-90%);
+      }
+
+      to {
+        transform: translateX(90%);
+      }
+    }
+
     .caption {
       display: none;
     }
@@ -575,7 +719,9 @@
       }
 
       .phone {
-        width: min(100vw, calc(100vh * 9 / 16));
+        width: 100vw;
+        height: 100vh;
+        height: 100svh;
         border-radius: 0;
       }
 
@@ -613,7 +759,21 @@
     }
   </style>
 </head>
-<body>
+<body class="loading-active">
+  <div class="loading-screen" id="loadingScreen" aria-label="loading screen">
+    <div class="loading-cover">
+      <img src="homepage-9x16.png" alt="">
+      <div class="loading-progress" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0" id="loadingProgress">
+        <div class="loading-progress-label">
+          <span>Loading</span>
+          <span id="loadingPercent">0%</span>
+        </div>
+        <div class="loading-progress-track">
+          <div class="loading-progress-fill" id="loadingProgressFill"></div>
+        </div>
+      </div>
+    </div>
+  </div>
   <main class="phone" aria-label="9:16 video and match puzzle interface">
     <div class="screen">
       <section class="video" aria-label="video area">
@@ -638,6 +798,10 @@
     const boardWrap = document.querySelector(".board-wrap");
     const videoStill = document.querySelector("#videoStill");
     const videoPlayer = document.querySelector("#videoPlayer");
+    const loadingScreen = document.querySelector("#loadingScreen");
+    const loadingProgress = document.querySelector("#loadingProgress");
+    const loadingProgressFill = document.querySelector("#loadingProgressFill");
+    const loadingPercent = document.querySelector("#loadingPercent");
     const width = 7;
     const height = 7;
     const icons = [
@@ -652,6 +816,9 @@
     let isAnimating = false;
     let isGameOver = false;
     let encouragementCursor = 0;
+    const videoQueue = [];
+    const preloadedVideoUrls = new Map();
+    let isVideoPlaying = false;
     const encouragementPools = {
       small: [
         { text: "Nice!", sub: "Smooth match", flair: "flair-aqua" },
@@ -690,18 +857,151 @@
       return new Promise((resolve) => window.setTimeout(resolve, ms));
     }
 
+    function unique(values) {
+      return [...new Set(values.filter(Boolean))];
+    }
+
+    function setLoadingProgress(percent) {
+      const value = Math.max(0, Math.min(100, Math.round(percent)));
+      loadingProgressFill.style.width = `${value}%`;
+      loadingPercent.textContent = `${value}%`;
+      loadingProgress.setAttribute("aria-valuenow", String(value));
+    }
+
+    function preloadImageAsset(src) {
+      return new Promise((resolve) => {
+        const image = new Image();
+        image.onload = async () => {
+          try {
+            if (image.decode) await image.decode();
+          } catch (error) {
+            console.warn("Image decode skipped", src, error);
+          }
+          resolve();
+        };
+        image.onerror = () => {
+          console.warn("Image preload failed", src);
+          resolve();
+        };
+        image.decoding = "async";
+        image.src = src;
+      });
+    }
+
+    async function preloadVideoAsset(src) {
+      if (/^https?:$/.test(window.location.protocol) && window.fetch) {
+        try {
+          const response = await fetch(src, { cache: "force-cache" });
+          if (!response.ok) throw new Error(`HTTP ${response.status}`);
+          const blob = await response.blob();
+          preloadedVideoUrls.set(src, URL.createObjectURL(blob));
+          return;
+        } catch (error) {
+          console.warn("Video fetch preload fell back", src, error);
+        }
+      }
+
+      await new Promise((resolve) => {
+        const video = document.createElement("video");
+        let done = false;
+        const finish = () => {
+          if (done) return;
+          done = true;
+          window.clearTimeout(timer);
+          video.removeAttribute("src");
+          video.load();
+          resolve();
+        };
+        const timer = window.setTimeout(finish, 9000);
+        video.addEventListener("canplaythrough", finish, { once: true });
+        video.addEventListener("loadeddata", () => window.setTimeout(finish, 600), { once: true });
+        video.addEventListener("error", finish, { once: true });
+        video.preload = "auto";
+        video.muted = true;
+        video.playsInline = true;
+        video.src = src;
+        video.load();
+      });
+    }
+
+    function loadingAssetList() {
+      const imageAssets = unique([
+        "homepage-9x16.png",
+        videoStill.getAttribute("src"),
+        document.querySelector(".bridge-decoration").getAttribute("src"),
+        "assets/ui-candy-stage-bg.png",
+        "assets/game-foreground-candy.png",
+        ...icons.map((icon) => icon.src),
+        ...Object.values(encouragementPools).flat().map((cue) => badgePath(cue.text))
+      ]);
+      const videoAssets = unique(icons.map((icon) => icon.video));
+      return { imageAssets, videoAssets };
+    }
+
+    async function preloadGameAssets() {
+      const { imageAssets, videoAssets } = loadingAssetList();
+      const tasks = [
+        ...imageAssets.map((src) => ({ type: "image", src })),
+        ...videoAssets.map((src) => ({ type: "video", src }))
+      ];
+      let loaded = 0;
+      setLoadingProgress(0);
+
+      await Promise.all(tasks.map(async (asset) => {
+        if (asset.type === "video") {
+          await preloadVideoAsset(asset.src);
+        } else {
+          await preloadImageAsset(asset.src);
+        }
+        loaded += 1;
+        setLoadingProgress((loaded / tasks.length) * 100);
+      }));
+
+      icons.forEach((icon) => {
+        const preloadedUrl = preloadedVideoUrls.get(icon.video);
+        if (preloadedUrl) icon.video = preloadedUrl;
+      });
+
+      setLoadingProgress(100);
+      await delay(420);
+      document.body.classList.remove("loading-active");
+      loadingScreen.classList.add("is-done");
+      fitBoard();
+      window.setTimeout(() => loadingScreen.remove(), 620);
+    }
+
     function showStartVideoStill() {
       videoPlayer.classList.remove("is-visible");
       videoStill.classList.add("is-visible");
     }
 
-    function playVideoForType(type) {
-      const icon = icons[type];
-      if (!icon || !icon.video) return;
+    function unlockVideoAudio() {
+      videoPlayer.defaultMuted = false;
+      videoPlayer.muted = false;
+      videoPlayer.volume = 1;
+    }
 
+    function finishVideoPlayback() {
+      isVideoPlaying = false;
+      if (videoQueue.length > 0) {
+        playNextQueuedVideo();
+        return;
+      }
+      showStartVideoStill();
+    }
+
+    function playNextQueuedVideo() {
+      const type = videoQueue.shift();
+      const icon = icons[type];
+      if (!icon || !icon.video) {
+        finishVideoPlayback();
+        return;
+      }
+
+      isVideoPlaying = true;
+      unlockVideoAudio();
       videoPlayer.pause();
       videoPlayer.src = icon.video;
-      videoPlayer.muted = true;
       videoPlayer.load();
       videoStill.classList.remove("is-visible");
       videoPlayer.classList.add("is-visible");
@@ -709,13 +1009,28 @@
       const playPromise = videoPlayer.play();
       if (playPromise) {
         playPromise.catch(() => {
+          isVideoPlaying = false;
           showStartVideoStill();
         });
       }
     }
 
-    videoPlayer.addEventListener("ended", showStartVideoStill);
-    videoPlayer.addEventListener("error", showStartVideoStill);
+    function playVideoForType(type) {
+      const icon = icons[type];
+      if (!icon || !icon.video) return;
+
+      videoQueue.push(type);
+      if (videoQueue.length > 4) {
+        videoQueue.splice(0, videoQueue.length - 4);
+      }
+      if (!isVideoPlaying) {
+        playNextQueuedVideo();
+      }
+    }
+
+    board.addEventListener("pointerdown", unlockVideoAudio, { passive: true });
+    videoPlayer.addEventListener("ended", finishVideoPlayback);
+    videoPlayer.addEventListener("error", finishVideoPlayback);
 
     function randomType() {
       return Math.floor(Math.random() * icons.length);
@@ -1104,6 +1419,7 @@
 
     cells = makeBoard();
     render();
+    preloadGameAssets();
   </script>
 </body>
 </html>
