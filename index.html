@@ -32,13 +32,18 @@
       display: grid;
       place-items: center;
       background:
-        linear-gradient(180deg, rgba(255, 255, 255, 0.12), transparent 32%),
-        url("assets/ui-candy-stage-bg.png") center / cover no-repeat,
         linear-gradient(135deg, #e7f9ff 0%, #fff0b8 48%, #ffd2ea 100%);
       color: var(--ink);
       font-family: Inter, "PingFang SC", "Microsoft YaHei", system-ui, sans-serif;
       padding: 0;
       overflow: hidden;
+    }
+
+    body.assets-ready {
+      background:
+        linear-gradient(180deg, rgba(255, 255, 255, 0.12), transparent 32%),
+        url("assets/ui-candy-stage-bg.png") center / cover no-repeat,
+        linear-gradient(135deg, #e7f9ff 0%, #fff0b8 48%, #ffd2ea 100%);
     }
 
     body.loading-active {
@@ -58,16 +63,20 @@
       overflow: hidden;
       border: 0;
       border-radius: 0;
-      background:
-        linear-gradient(180deg, rgba(255, 255, 255, 0.12), transparent 32%),
-        url("assets/ui-candy-stage-bg.png") center / cover no-repeat,
-        #fdf5db;
+      background: #fdf5db;
       box-shadow: none;
       display: grid;
       place-items: center;
       opacity: 1;
       transform: scale(1);
       transition: opacity 520ms ease, transform 520ms ease;
+    }
+
+    body.assets-ready .phone {
+      background:
+        linear-gradient(180deg, rgba(255, 255, 255, 0.12), transparent 32%),
+        url("assets/ui-candy-stage-bg.png") center / cover no-repeat,
+        #fdf5db;
     }
 
     body.loading-active .phone {
@@ -323,8 +332,12 @@
       right: 0;
       bottom: -2px;
       height: 92px;
-      background: url("assets/game-foreground-candy.png") bottom center / cover no-repeat;
+      background: none;
       pointer-events: none;
+    }
+
+    body.assets-ready .game::after {
+      background: url("assets/game-foreground-candy.png") bottom center / cover no-repeat;
     }
 
     .board-wrap {
@@ -778,11 +791,11 @@
     <div class="screen">
       <section class="video" aria-label="video area">
         <div class="video-frame" aria-label="16:9 video frame">
-          <img class="video-still is-visible" id="videoStill" src="assets/video-content/start.webp" alt="">
+          <img class="video-still is-visible" id="videoStill" data-src="assets/video-content/start.webp" alt="">
           <video class="video-player" id="videoPlayer" playsinline preload="auto"></video>
         </div>
       </section>
-      <img class="bridge-decoration" src="assets/transition-decoration-user.webp" alt="" aria-hidden="true">
+      <img class="bridge-decoration" data-src="assets/transition-decoration-user.webp" alt="" aria-hidden="true">
 
       <section class="game" aria-label="match puzzle area">
         <div class="board-wrap">
@@ -799,6 +812,7 @@
     const videoStill = document.querySelector("#videoStill");
     const videoPlayer = document.querySelector("#videoPlayer");
     const loadingScreen = document.querySelector("#loadingScreen");
+    const loadingCoverImage = document.querySelector(".loading-cover img");
     const loadingProgress = document.querySelector("#loadingProgress");
     const loadingProgressFill = document.querySelector("#loadingProgressFill");
     const loadingPercent = document.querySelector("#loadingPercent");
@@ -861,6 +875,10 @@
       return [...new Set(values.filter(Boolean))];
     }
 
+    function deferredSrc(element) {
+      return element.getAttribute("data-src") || element.getAttribute("src");
+    }
+
     function setLoadingProgress(percent) {
       const value = Math.max(0, Math.min(100, Math.round(percent)));
       loadingProgressFill.style.width = `${value}%`;
@@ -886,6 +904,36 @@
         image.decoding = "async";
         image.src = src;
       });
+    }
+
+    async function waitForHomepageCover() {
+      if (loadingCoverImage.complete) {
+        try {
+          if (loadingCoverImage.naturalWidth > 0 && loadingCoverImage.decode) await loadingCoverImage.decode();
+        } catch (error) {
+          console.warn("Cover decode skipped", error);
+        }
+        return;
+      }
+
+      await new Promise((resolve) => {
+        let done = false;
+        const finish = () => {
+          if (done) return;
+          done = true;
+          window.clearTimeout(timer);
+          resolve();
+        };
+        const timer = window.setTimeout(finish, 5000);
+        loadingCoverImage.addEventListener("load", finish, { once: true });
+        loadingCoverImage.addEventListener("error", finish, { once: true });
+      });
+
+      try {
+        if (loadingCoverImage.naturalWidth > 0 && loadingCoverImage.decode) await loadingCoverImage.decode();
+      } catch (error) {
+        console.warn("Cover decode skipped", error);
+      }
     }
 
     async function preloadVideoAsset(src) {
@@ -926,9 +974,8 @@
 
     function loadingAssetList() {
       const imageAssets = unique([
-        "homepage-9x16.png",
-        videoStill.getAttribute("src"),
-        document.querySelector(".bridge-decoration").getAttribute("src"),
+        deferredSrc(videoStill),
+        deferredSrc(document.querySelector(".bridge-decoration")),
         "assets/ui-candy-stage-bg.png",
         "assets/game-foreground-candy.png",
         ...icons.map((icon) => icon.src),
@@ -938,15 +985,22 @@
       return { imageAssets, videoAssets };
     }
 
+    function applyPreloadedAssets() {
+      videoStill.src = deferredSrc(videoStill);
+      document.querySelector(".bridge-decoration").src = deferredSrc(document.querySelector(".bridge-decoration"));
+      document.body.classList.add("assets-ready");
+      render();
+    }
+
     async function preloadGameAssets() {
+      setLoadingProgress(0);
+      await waitForHomepageCover();
       const { imageAssets, videoAssets } = loadingAssetList();
       const tasks = [
         ...imageAssets.map((src) => ({ type: "image", src })),
         ...videoAssets.map((src) => ({ type: "video", src }))
       ];
       let loaded = 0;
-      setLoadingProgress(0);
-
       await Promise.all(tasks.map(async (asset) => {
         if (asset.type === "video") {
           await preloadVideoAsset(asset.src);
@@ -964,6 +1018,7 @@
 
       setLoadingProgress(100);
       await delay(420);
+      applyPreloadedAssets();
       document.body.classList.remove("loading-active");
       loadingScreen.classList.add("is-done");
       fitBoard();
@@ -1418,7 +1473,6 @@
     });
 
     cells = makeBoard();
-    render();
     preloadGameAssets();
   </script>
 </body>
